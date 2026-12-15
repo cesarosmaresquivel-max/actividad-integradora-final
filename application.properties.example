@@ -1,0 +1,5 @@
+# Configuración de ejemplo para SIGES-LAB v1.0.0
+app.nombre=SIGES-LAB
+app.version=1.0.0
+persistencia.ruta=database/sigeslab_datos.csv
+validacion.matricula.regex=^\\d{6,10}$

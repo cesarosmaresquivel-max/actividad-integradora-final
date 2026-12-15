@@ -1,0 +1,12 @@
+target/
+*.class
+*.jar
+*.war
+.idea/
+*.iml
+.settings/
+.project
+.classpath
+.DS_Store
+Thumbs.db
+03_Software/database/sigeslab_datos.csv

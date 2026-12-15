@@ -1,0 +1,59 @@
+@startuml Diagrama_Clases_SIGES_LAB
+title Diagrama de Clases - SIGES-LAB v1.0.0
+
+package "com.sigeslab.modelo" {
+  class Equipo {
+    - id: String
+    - nombre: String
+    - categoria: String
+    - estado: EstadoEquipo
+    + getId(): String
+    + getEstado(): EstadoEquipo
+    + setEstado(estado: EstadoEquipo): void
+  }
+  class Prestamo {
+    - folio: String
+    - idEquipo: String
+    - matriculaUsuario: String
+    - nombreUsuario: String
+    - activo: boolean
+    + cerrarPrestamo(): void
+  }
+  class TicketSoporte {
+    - idTicket: String
+    - laboratorio: String
+    - tipoIncidencia: String
+    - prioridad: String
+    - estado: EstadoTicket
+    + avanzarEstado(): void
+  }
+}
+
+package "com.sigeslab.patron" {
+  class PoolEquipos {
+    - inventario: List<Equipo>
+    + registrarEquipo(e: Equipo): void
+    + adquirirEquipo(id: String): Optional<Equipo>
+    + liberarEquipo(id: String): boolean
+  }
+  class TicketFactory {
+    + {static} crearTicket(tipo: String, lab: String, desc: String): TicketSoporte
+  }
+}
+
+package "com.sigeslab.servicio" {
+  class GestorLaboratorioService {
+    - poolEquipos: PoolEquipos
+    - repositorio: RepositorioCSV
+    + registrarPrestamo(idEq: String, mat: String, nom: String): Prestamo
+    + devolverEquipo(folio: String): void
+    + levantarTicket(tipo: String, lab: String, desc: String): TicketSoporte
+  }
+}
+
+GestorLaboratorioService --> PoolEquipos
+GestorLaboratorioService ..> TicketFactory
+PoolEquipos o-- "*" Equipo
+GestorLaboratorioService o-- "*" Prestamo
+GestorLaboratorioService o-- "*" TicketSoporte
+@enduml

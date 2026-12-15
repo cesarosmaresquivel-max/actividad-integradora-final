@@ -1,0 +1,66 @@
+name: CI/CD Pipeline - SIGES-LAB
+
+on:
+  push:
+    branches: [ main, develop ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-test-quality:
+    name: Construcción, Pruebas y Calidad
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout del código fuente
+        uses: actions/checkout@v4
+
+      - name: 2. Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: 3. Compilar y ejecutar pruebas automatizadas (JUnit 5)
+        working-directory: ./03_Software
+        run: mvn clean test
+
+      - name: 4. Control de calidad y seguridad (Verificación de credenciales)
+        run: |
+          if grep -rnE "(password|secret|token)\s*=\s*['\"][^'\"]+['\"]" 03_Software/src/; then
+            echo "ERROR: Posible credencial hardcodeada detectada."
+            exit 1
+          fi
+          echo "Verificación estática de seguridad aprobada."
+
+      - name: 5. Empaquetar artefacto ejecutable (.jar)
+        working-directory: ./03_Software
+        run: mvn package -DskipTests
+
+      - name: 6. Subir artefacto de compilación
+        uses: actions/upload-artifact@v4
+        with:
+          name: SIGES-LAB-ejecutable
+          path: 03_Software/target/SIGES-LAB-1.0.0.jar
+
+  release-cd:
+    name: Entrega Continua (GitHub Release)
+    needs: build-test-quality
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Descargar artefacto validado
+        uses: actions/download-artifact@v4
+        with:
+          name: SIGES-LAB-ejecutable
+
+      - name: Publicar Release oficial en GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          files: SIGES-LAB-1.0.0.jar
+          body: "Liberación automatizada de SIGES-LAB v1.0.0 verificada mediante pipeline CI/CD."
